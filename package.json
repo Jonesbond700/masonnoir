@@ -1,0 +1,14 @@
+{
+  "name": "maison-noir-backend",
+  "version": "1.0.0",
+  "description": "Premium Full-Stack Demo für das Restaurant Maison Noir",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.19.2"
+  },
+  "private": true
+}

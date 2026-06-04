@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dummy Restaurant | Fine Dining Restaurant</title>
+  
+  <!-- Fonts: Cormorant Garamond (Headline) & Montserrat (Text) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Montserrat:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome für Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    /* ----------------------------------------------------------------
+       DESIGN-TOKENS & BASICS
+       ---------------------------------------------------------------- */
+    :root {
+      --bg-dark: #0a0a0a;
+      --bg-card: #121212;
+      --gold: #c5a880;
+      --gold-hover: #e5c99e;
+      --text-light: #f4f0ea;
+      --text-muted: #a6a29a;
+      --font-serif: 'Cormorant Garamond', serif;
+      --font-sans: 'Montserrat', sans-serif;
+      --transition-smooth: all 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-light);
+      font-family: var(--font-sans);
+      font-weight: 300;
+      line-height: 1.8;
+      overflow-x: hidden;
+    }
+
+    /* Feines Grain-Overlay (Rauschen) für taktile Materialität */
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      opacity: 0.04;
+      pointer-events: none;
+      z-index: 9999;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-dark);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--gold);
+      border-radius: 4px;
+    }
+
+    /* Typografie */
+    h1, h2, h3, h4 {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      letter-spacing: 1px;
+    }
+
+    p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    /* ----------------------------------------------------------------
+       UTILITIES & ANIMATION CLASSES (Intersection Observer)
+       ---------------------------------------------------------------- */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(50px);
+      transition: opacity 1.2s cubic-bezier(0.25, 1, 0.5, 1), transform 1.2s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+
+    .reveal.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .section-title {
+      text-align: center;
+      margin-bottom: 60px;
+    }
+
+    .section-title h2 {
+      font-size: 3rem;
+      color: var(--gold);
+      position: relative;
+      display: inline-block;
+      padding-bottom: 15px;
+    }
+
+    .section-title h2::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 60px;
+      height: 1px;
+      background: var(--gold);
+    }
+
+    .section-title p {
+      margin-top: 15px;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      font-size: 0.8rem;
+    }
+
+    /* Buttons */
+    .btn-gold {
+      display: inline-block;
+      padding: 15px 40px;
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 500;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: var(--gold);
+      border: 1px solid var(--gold);
+      background: transparent;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: var(--transition-smooth);
+      z-index: 1;
+    }
+
+    .btn-gold::before {
+      content: "";
+      position: absolute;
+      top: 0; left: -100%; width: 100%; height: 100%;
+      background: var(--gold);
+      transition: var(--transition-smooth);
+      z-index: -1;
+    }
+
+    .btn-gold:hover::before {
+      left: 0;
+    }
+
+    .btn-gold:hover {
+      color: var(--bg-dark);
+    }
+
+    /* ----------------------------------------------------------------
+       NAVIGATION (Glassmorphism)
+       ---------------------------------------------------------------- */
+    .header-nav {
+      position: fixed;
+      top: 0; left: 0; width: 100%;
+      z-index: 1000;
+      transition: var(--transition-smooth);
+      padding: 25px 0;
+    }
+
+    .header-nav.scrolled {
+      padding: 15px 0;
+      background: rgba(10, 10, 10, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(197, 168, 128, 0.15);
+    }
+
+    .nav-container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      font-family: var(--font-serif);
+      font-size: 1.8rem;
+      color: var(--text-light);
+      text-decoration: none;
+      letter-spacing: 2px;
+    }
+
+    .logo span {
+      color: var(--gold);
+    }
+
+    .nav-links {
+      display: flex;
+      list-style: none;
+      gap: 30px;
+    }
+
+    .nav-links a {
+      color: var(--text-light);
+      text-decoration: none;
+      font-size: 0.8rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      transition: var(--transition-smooth);
+      position: relative;
+    }
+
+    .nav-links a::after {
+      content: "";
+      position: absolute;
+      bottom: -5px; left: 0; width: 0; height: 1px;
+      background: var(--gold);
+      transition: var(--transition-smooth);
+    }
+
+    .nav-links a:hover {
+      color: var(--gold);
+    }
+
+    .nav-links a:hover::after {
+      width: 100%;
+    }
+
+    /* Mobile Menu Icon */
+    .menu-toggle {
+      display: none;
+      color: var(--text-light);
+      font-size: 1.5rem;
+      cursor: pointer;
+    }
+
+    /* ----------------------------------------------------------------
+       HERO SECTION
+       ---------------------------------------------------------------- */
+    .hero {
+      position: relative;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: linear-gradient(rgba(0,0,0,0.65), rgba(0,0,0,0.85)), 
+                  url('https://images.unsplash.com/photo-1514933651103-005eec06c04b?auto=format&fit=crop&w=1920&q=80') no-repeat center center/cover;
+    }
+
+    .hero-content {
+      max-width: 800px;
+      padding: 0 20px;
+    }
+
+    .hero h1 {
+      font-size: 5.5rem;
+      line-height: 1.1;
+      margin-bottom: 20px;
+      animation: fadeInDown 1.5s ease;
+    }
+
+    .hero p {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 1.8rem;
+      color: var(--gold);
+      margin-bottom: 40px;
+      letter-spacing: 1px;
+      animation: fadeInUp 1.5s ease;
+    }
+
+    /* Scroll Indicator Animation */
+    .scroll-down {
+      position: absolute;
+      bottom: 40px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      transition: var(--transition-smooth);
+    }
+
+    .scroll-down i {
+      animation: bounce 2s infinite;
+      color: var(--gold);
+    }
+
+    @keyframes bounce {
+      0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+      40% { transform: translateY(-10px); }
+      60% { transform: translateY(-5px); }
+    }
+
+    /* ----------------------------------------------------------------
+       ABOUT US SECTION (Offset-Layout)
+       ---------------------------------------------------------------- */
+    .about {
+      padding: 140px 0;
+    }
+
+    .about-grid {
+      display: grid;
+      gap: 80px;
+      align-items: center;
+    }
+
+    .about-text {
+      padding-right: 40px;
+    }
+
+    .about-text h3 {
+      font-size: 2.2rem;
+      color: var(--gold);
+      margin-bottom: 25px;
+    }
+
+    .about-text p {
+      margin-bottom: 25px;
+      text-align: justify;
+    }
+
+    .about-image-wrapper {
+      position: relative;
+    }
+
+    .about-image {
+      width: 100%;
+      height: 550px;
+      object-fit: cover;
+      border: 1px solid rgba(197, 168, 128, 0.2);
+      filter: contrast(1.05) brightness(0.9);
+    }
+
+    /* Versetztes Schmuckelement */
+    .about-image-wrapper::after {
+      content: "";
+      position: absolute;
+      top: 30px; left: -30px;
+      width: 100%; height: 100%;
+      border: 1px solid var(--gold);
+      z-index: -1;
+      transition: var(--transition-smooth);
+    }
+
+    .about-image-wrapper:hover::after {
+      top: 15px; left: -15px;
+    }
+
+    /* ----------------------------------------------------------------
+       MENU SECTION
+       ---------------------------------------------------------------- */
+    .menu {
+      padding: 140px 0;
+      background: rgba(18, 18, 18, 0.4);
+    }
+
+    .menu-tabs {
+      display: flex;
+      justify-content: center;
+      gap: 40px;
+      margin-bottom: 60px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-family: var(--font-serif);
+      font-size: 1.6rem;
+      cursor: pointer;
+      padding-bottom: 8px;
+      transition: var(--transition-smooth);
+      position: relative;
+    }
+
+    .tab-btn.active, .tab-btn:hover {
+      color: var(--gold);
+    }
+
+    .tab-btn::after {
+      content: "";
+      position: absolute;
+      bottom: 0; left: 0; width: 0; height: 1px;
+      background: var(--gold);
+      transition: var(--transition-smooth);
+    }
+
+    .tab-btn.active::after {
+      width: 100%;
+    }
+
+    .menu-grid {
+      display: none;
+      gap: 40px;
+    }
+
+    .menu-grid.active {
+      display: grid;
+    }
+
+    .menu-card {
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.03);
+      padding: 35px;
+      transition: var(--transition-smooth);
+      position: relative;
+    }
+
+    .menu-card:hover {
+      border-color: rgba(197, 168, 128, 0.3);
+      transform: translateY(-5px);
+    }
+
+    .menu-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 15px;
+    }
+
+    .menu-header h4 {
+      font-size: 1.5rem;
+      color: var(--text-light);
+    }
+
+    .menu-price {
+      font-family: var(--font-serif);
+      font-size: 1.4rem;
+      color: var(--gold);
+      font-weight: 500;
+    }
+
+    /* ----------------------------------------------------------------
+       GALLERY SECTION (Masonry & Lightbox)
+       ---------------------------------------------------------------- */
+    .gallery {
+      padding: 140px 0;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-gap: 20px;
+    }
+
+    .gallery-item {
+      position: relative;
+      overflow: hidden;
+      aspect-ratio: 1;
+      cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.03);
+    }
+
+    /* Verschiedene Bildformate für einen asymmetrischen Gallery-Look */
+    .gallery-item:nth-child(3n) {
+      grid-column: span 2;
+      aspect-ratio: 2 / 1;
+    }
+
+    .gallery-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: var(--transition-smooth);
+      filter: grayscale(0.2) contrast(1.1);
+    }
+
+    .gallery-item::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(10, 10, 10, 0.6);
+      opacity: 0;
+      transition: var(--transition-smooth);
+      z-index: 1;
+    }
+
+    .gallery-item-overlay {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -30%);
+      opacity: 0;
+      color: var(--gold);
+      font-family: var(--font-serif);
+      font-size: 1.5rem;
+      z-index: 2;
+      transition: var(--transition-smooth);
+      text-align: center;
+    }
+
+    .gallery-item:hover img {
+      transform: scale(1.08);
+    }
+
+    .gallery-item:hover::before {
+      opacity: 1;
+    }
+
+    .gallery-item:hover .gallery-item-overlay {
+      opacity: 1;
+      transform: translate(-50%, -50%);
+    }
+
+    /* Lightbox Styles */
+    .lightbox {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(5, 5, 5, 0.95);
+      z-index: 2000;
+      display: none;
+      justify-content: center;
+      align-items: center;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    .lightbox.active {
+      display: flex;
+      opacity: 1;
+    }
+
+    .lightbox-content {
+      max-width: 85%;
+      max-height: 85%;
+      border: 1px solid rgba(197, 168, 128, 0.3);
+    }
+
+    .lightbox-close {
+      position: absolute;
+      top: 30px; right: 40px;
+      color: var(--text-light);
+      font-size: 2.5rem;
+      cursor: pointer;
+      transition: var(--transition-smooth);
+    }
+
+    .lightbox-close:hover {
+      color: var(--gold);
+    }
+
+    /* ----------------------------------------------------------------
+       RESERVATION SECTION
+       ---------------------------------------------------------------- */
+    .reservation {
+      padding: 140px 0;
+      background: linear-gradient(rgba(10,10,10,0.9), rgba(10,10,10,0.9)), 
+                  url('https://images.unsplash.com/photo-1559339352-11d035aa65de?auto=format&fit=crop&w=1920&q=80') no-repeat center center/cover;
+    }
+
+    .reservation-card {
+      background: rgba(18, 18, 18, 0.8);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(197, 168, 128, 0.2);
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 60px;
+    }
+
+    .reservation-form {
+      display: grid;
+      gap: 30px;
+    }
+
+    .form-group-full {
+      grid-column: span 2;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .form-group label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+
+    .form-group input, .form-group select {
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 12px 5px;
+      color: var(--text-light);
+      font-family: var(--font-sans);
+      font-size: 0.95rem;
+      outline: none;
+      transition: var(--transition-smooth);
+    }
+
+    .form-group input:focus, .form-group select:focus {
+      border-color: var(--gold);
+    }
+
+    /* Reset default styling for select elements in dark mode */
+    select option {
+      background: var(--bg-card);
+      color: var(--text-light);
+    }
+
+    .form-btn-container {
+      grid-column: span 2;
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    /* Status Notifications */
+    .notification {
+      margin-top: 25px;
+      padding: 15px;
+      display: none;
+      font-size: 0.9rem;
+      letter-spacing: 1px;
+      text-align: center;
+      border: 1px solid;
+    }
+
+    .notification.success {
+      display: block;
+      background: rgba(46, 125, 50, 0.15);
+      border-color: #2e7d32;
+      color: #81c784;
+    }
+
+    .notification.error {
+      display: block;
+      background: rgba(198, 40, 40, 0.15);
+      border-color: #c62828;
+      color: #e57373;
+    }
+
+    /* ----------------------------------------------------------------
+       CONTACT & FOOTER
+       ---------------------------------------------------------------- */
+    .contact {
+      padding: 100px 0 0 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .contact-grid {
+      display: grid;
+      gap: 60px;
+      margin-bottom: 80px;
+    }
+
+    .info-block {
+      margin-bottom: 40px;
+    }
+
+    .info-block h4 {
+      font-size: 1.6rem;
+      color: var(--gold);
+      margin-bottom: 15px;
+    }
+
+    .info-block p {
+      font-size: 0.95rem;
+      line-height: 2;
+    }
+
+    /* Map Design (Grayscale Luxury-Look) */
+    .map-container {
+      width: 100%;
+      height: 100%;
+      min-height: 350px;
+      border: 1px solid rgba(197, 168, 128, 0.2);
+    }
+
+    .map-container iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      filter: grayscale(1) invert(0.9) contrast(1.2); /* Integriert OpenStreetMap in das edle Dark-Theme */
+    }
+
+    .social-links {
+      display: flex;
+      gap: 20px;
+      margin-top: 25px;
+    }
+
+    .social-links a {
+      color: var(--text-muted);
+      font-size: 1.2rem;
+      transition: var(--transition-smooth);
+    }
+
+    .social-links a:hover {
+      color: var(--gold);
+    }
+
+    footer {
+      background: #050505;
+      padding: 40px 0;
+      text-align: center;
+      border-top: 1px solid rgba(255, 255, 255, 0.03);
+    }
+
+    footer p {
+      font-size: 0.8rem;
+      letter-spacing: 1px;
+    }
+
+    /* ----------------------------------------------------------------
+       RESPONSIVENESS (Media Queries)
+       ---------------------------------------------------------------- */
+    @media (max-width: 992px) {
+      .hero h1 {
+        font-size: 4rem;
+      }
+      .about-grid {
+        gap: 50px;
+      }
+      .about-text {
+        padding-right: 0;
+      }
+      .about-image {
+        height: 400px;
+      }
+      .gallery-item:nth-child(3n) {
+        grid-column: span 1;
+        aspect-ratio: 1;
+      }
+      .contact-grid {
+        gap: 50px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .menu-toggle {
+        display: block;
+      }
+      .nav-links {
+        position: fixed;
+        top: 0; right: -100%;
+        width: 80%; height: 100vh;
+        background: var(--bg-dark);
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 40px;
+        transition: var(--transition-smooth);
+        z-index: 999;
+        border-left: 1px solid rgba(197, 168, 128, 0.15);
+      }
+      .nav-links.active {
+        right: 0;
+      }
+      .reservation-card {
+        padding: 40px 20px;
+      }
+      .form-group-full {
+        grid-column: span 1;
+      }
+      .form-btn-container {
+        grid-column: span 1;
+      }
+    }
+
+    /* Keyframes */
+    @keyframes fadeInDown {
+      from { opacity: 0; transform: translateY(-30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVIGATION -->
+  <nav class="header-nav" id="mainNav">
+    <div class="container nav-container">
+      <a href="#" class="logo">MAISON <span>NOIR</span></a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#about">Philosophie</a></li>
+        <li><a href="#menu">Speisekarte</a></li>
+        <li><a href="#gallery">Impressionen</a></li>
+        <li><a href="#reservation">Reservierung</a></li>
+        <li><a href="#contact">Kontakt</a></li>
+      </ul>
+      <div class="menu-toggle" id="menuToggle">
+        <i class="fa-solid fa-bars"></i>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO SECTION -->
+  <header class="hero">
+    <div class="hero-content">
+      <h1>Maison Noir</h1>
+      <p>Moderne französische Esskultur trifft mediterrane Leichtigkeit</p>
+      <a href="#reservation" class="btn-gold">Tisch reservieren</a>
+    </div>
+    <a href="#about" class="scroll-down">
+      <span>Erkunden</span>
+      <i class="fa-solid fa-chevron-down"></i>
+    </a>
+  </header>
+
+  <!-- PHILOSOPHIE / ABOUT US -->
+  <section id="about" class="about container reveal">
+    <div class="about-grid">
+      <div class="about-text">
+        <div class="section-title" style="text-align: left; margin-bottom: 30px;">
+          <p>Die Philosophie</p>
+          <h2 style="font-size: 2.8rem; padding-bottom: 10px; display: block;">Maison Noir</h2>
+        </div>
+        <h3>Wo Leidenschaft Form annimmt</h3>
+        <p>Geprägt von den Küstenlandschaften Südfrankreichs und der aromatischen Vielfalt des Mittelmeers, vereint das Maison Noir avantgardistische Kochtechniken mit den wertvollsten Zutaten der Saison.</p>
+        <p>Unsere Philosophie basiert auf bedingungsloser Produktqualität und einer Ästhetik, die sowohl auf dem Teller als auch im Raum spürbar ist. Jeder Gast durchlebt bei uns eine maßgeschneiderte kulinarische Chronik – begleitet von sorgfältig kuratierten Grand Cru Weinen.</p>
+        <a href="#menu" class="btn-gold" style="margin-top: 15px;">Die Speisekarte</a>
+      </div>
+      <div class="about-image-wrapper">
+        <img src="https://images.unsplash.com/photo-1600565193348-f74bd3c7ccdf?auto=format&fit=crop&w=800&q=80" alt="Chef am Anrichten" class="about-image">
+      </div>
+    </div>
+  </section>
+
+  <!-- SPEISEKARTE (DYNAMISCH) -->
+  <section id="menu" class="menu reveal">
+    <div class="container">
+      <div class="section-title">
+        <p>Kulinarische Auszüge</p>
+        <h2>Das Menu</h2>
+      </div>
+
+      <div class="menu-tabs">
+        <button class="tab-btn active" onclick="switchTab('starters')">Vorspeisen</button>
+        <button class="tab-btn" onclick="switchTab('mains')">Hauptspeisen</button>
+        <button class="tab-btn" onclick="switchTab('desserts')">Desserts</button>
+      </div>
+
+      <!-- Vorspeisen Grid -->
+      <div id="starters" class="menu-grid active">
+        <!-- Werden via API oder Fallback geladen -->
+      </div>
+
+      <!-- Hauptspeisen Grid -->
+      <div id="mains" class="menu-grid">
+        <!-- Werden via API oder Fallback geladen -->
+      </div>
+
+      <!-- Desserts Grid -->
+      <div id="desserts" class="menu-grid">
+        <!-- Werden via API oder Fallback geladen -->
+      </div>
+    </div>
+  </section>
+
+  <!-- IMPRESSIONEN / GALLERY -->
+  <section id="gallery" class="gallery container reveal">
+    <div class="section-title">
+      <p>Visuelle Eindrücke</p>
+      <h2>Maison Noir Galerie</h2>
+    </div>
+
+    <div class="gallery-grid">
+      <div class="gallery-item" onclick="openLightbox('https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=1200&q=80', 'Gourmet Kreation I')">
+        <img src="https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=600&q=80" alt="Feines Fleischgericht">
+        <div class="gallery-item-overlay">Kulinarik</div>
+      </div>
+      <div class="gallery-item" onclick="openLightbox('https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?auto=format&fit=crop&w=1200&q=80', 'Elegante Vorspeise')">
+        <img src="https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?auto=format&fit=crop&w=600&q=80" alt="Elegant angerichteter Salat">
+        <div class="gallery-item-overlay">Frische</div>
+      </div>
+      <div class="gallery-item" onclick="openLightbox('https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1200&q=80', 'Küchenhandwerk')">
+        <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=600&q=80" alt="Speisenanrichtung">
+        <div class="gallery-item-overlay">Präzision</div>
+      </div>
+      <div class="gallery-item" onclick="openLightbox('https://images.unsplash.com/photo-1551024601-bec78aea704b?auto=format&fit=crop&w=1200&q=80', 'Signature Dessert')">
+        <img src="https://images.unsplash.com/photo-1551024601-bec78aea704b?auto=format&fit=crop&w=600&q=80" alt="Edles Dessert">
+        <div class="gallery-item-overlay">Süßspeise</div>
+      </div>
+      <div class="gallery-item" onclick="openLightbox('https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?auto=format&fit=crop&w=1200&q=80', 'Weinkeller Auslese')">
+        <img src="https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?auto=format&fit=crop&w=600&q=80" alt="Wein eingießen">
+        <div class="gallery-item-overlay">Weinkultur</div>
+      </div>
+      <div class="gallery-item" onclick="openLightbox('https://images.unsplash.com/photo-1550966871-3ed3cdb5ed0c?auto=format&fit=crop&w=1200&q=80', 'Das Ambiente')">
+        <img src="https://images.unsplash.com/photo-1550966871-3ed3cdb5ed0c?auto=format&fit=crop&w=600&q=80" alt="Restaurant Tisch">
+        <div class="gallery-item-overlay">Ambiente</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LIGHTBOX MODAL -->
+  <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+    <span class="lightbox-close">&times;</span>
+    <img src="" alt="Großansicht" class="lightbox-content" id="lightboxImg">
+  </div>
+
+  <!-- RESERVIERUNG -->
+  <section id="reservation" class="reservation reveal">
+    <div class="container">
+      <div class="reservation-card">
+        <div class="section-title">
+          <p>Online Reservierung</p>
+          <h2>Sichern Sie Ihren Tisch</h2>
+        </div>
+
+        <form class="reservation-form" id="reservationForm" name="reservierung" netlify netlify-honeypot="bot-field">
+          <input type="hidden" name="form-name" value="reservierung">
+          <p style="display:none;"><input name="bot-field"></p>
+          <div class="form-group">
+            <label for="resName">Vollständiger Name</label>
+            <input type="text" id="resName" name="name" required placeholder="z.B. Jean-Luc Picard">
+          </div>
+          <div class="form-group">
+            <label for="resEmail">E-Mail-Adresse</label>
+            <input type="email" id="resEmail" name="email" required placeholder="z.B. Picard@starfleet.com">
+          </div>
+          <div class="form-group">
+            <label for="resDate">Datum</label>
+            <input type="date" id="resDate" name="date" required>
+          </div>
+          <div class="form-group">
+            <label for="resTime">Uhrzeit</label>
+            <select id="resTime" name="time" required>
+              <option value="">Bitte wählen...</option>
+              <option value="17:30">17:30 Uhr</option>
+              <option value="18:00">18:00 Uhr</option>
+              <option value="18:30">18:30 Uhr</option>
+              <option value="19:00">19:00 Uhr</option>
+              <option value="19:30">19:30 Uhr</option>
+              <option value="20:00">20:00 Uhr</option>
+              <option value="20:30">20:30 Uhr</option>
+              <option value="21:00">21:00 Uhr</option>
+            </select>
+          </div>
+          <div class="form-group form-group-full">
+            <label for="resGuests">Anzahl der Gäste</label>
+            <input type="number" id="resGuests" name="guests" min="1" max="20" placeholder="1-20 Personen" required>
+          </div>
+
+          <div class="form-btn-container">
+            <button type="submit" class="btn-gold">Verbindlich reservieren</button>
+          </div>
+        </form>
+
+        <div class="notification" id="resNotification"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- KONTAKT, LAGE & FOOTER -->
+  <section id="contact" class="contact container reveal">
+    <div class="contact-grid">
+      <div class="contact-info">
+        <div class="info-block">
+          <h4>Standort</h4>
+          <p>Maison Noir<br>Avenue des Champs-Élysées 42<br>75008 Paris, Frankreich</p>
+        </div>
+        <div class="info-block">
+          <h4>Öffnungszeiten</h4>
+          <p>Dienstag – Samstag: 17:30 – 23:30 Uhr<br>Sonn- und Feiertage: Geschlossen</p>
+        </div>
+        <div class="info-block">
+          <h4>Kontakt & Presse</h4>
+          <p>Telefon: +33 (0) 1 42 68 53 00<br>E-Mail: contact@maison-noir.com</p>
+          <div class="social-links">
+            <a href="#"><i class="fa-brands fa-instagram"></i></a>
+            <a href="#"><i class="fa-brands fa-facebook-f"></i></a>
+            <a href="#"><i class="fa-brands fa-pinterest-p"></i></a>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Edle Grayscale Karte -->
+      <div class="map-container">
+        <iframe src="https://www.openstreetmap.org/export/embed.html?bbox=2.3015%2C48.8680%2C2.3115%2C48.8750&amp;layer=mapnik" allowfullscreen></iframe>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <p>&copy; 2026 Maison Noir. Alle Rechte vorbehalten. | <a href="#" style="color: var(--text-muted); text-decoration: none;">Impressum & Datenschutz</a></p>
+    </div>
+  </footer>
+
+  <!-- JAVASCRIPT: LOGIK, DYNAMISCHES LADEN & ANIMATIONEN -->
+  <script>
+    // 1. Navigation Glassmorphic on Scroll
+    const mainNav = document.getElementById('mainNav');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 50) {
+        mainNav.classList.add('scrolled');
+      } else {
+        mainNav.classList.remove('scrolled');
+      }
+    });
+
+    // Mobile Menu Toggle
+    const menuToggle = document.getElementById('menuToggle');
+    const navLinks = document.getElementById('navLinks');
+    menuToggle.addEventListener('click', () => {
+      navLinks.classList.toggle('active');
+    });
+    // Navigation schließen nach Klick auf Link (mobil)
+    navLinks.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => {
+        navLinks.classList.remove('active');
+      });
+    });
+
+    // 2. Smooth Reveal Animation (Intersection Observer)
+    const revealElements = document.querySelectorAll('.reveal');
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('active');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, {
+      threshold: 0.1
+    });
+
+    revealElements.forEach(el => revealObserver.observe(el));
+
+    // 3. Fallback Menu-Daten falls Server nicht erreichbar ist
+    const localFallbackMenu = {
+      starters: [
+        { name: "Coquilles Saint-Jacques", description: "Jakobsmuscheln mit sautiertem Fenchel, Safran-Beurre-Blanc und Wildkräutern.", price: "28 €" },
+        { name: "Tartare de Boeuf d'Élite", description: "Handgeschnittenes Rinderfilet-Tatar, Trüffel-Emulsion, Wachteleigelb und gepuffter Amarant.", price: "26 €" },
+        { name: "Burrata d'Andria au Figues", description: "Cremige Burrata mit karamellisierten Feigen, Parmaschinken-Crisp und altem Aceto Balsamico.", price: "22 €" }
+      ],
+      mains: [
+        { name: "Filet de Boeuf et Foie Gras", description: "Rinderfilet Mignon, glasiertes Foie Gras, Trüffel-Kartoffelpüree und eine tiefe Portweinjus.", price: "49 €" },
+        { name: "Bar de Ligne Rôti", description: "Wilder Seebarsch, gegrillter grüner Spargel, Salzzitrone und ein feines Olivenöl-Kräuter-Emulsion.", price: "42 €" },
+        { name: "Risotto aux Cèpes (V)", description: "Cremiges Carnaroli-Risotto mit frischen Steinpilzen, gehobeltem Pecorino und schwarzem Trüffel.", price: "34 €" }
+      ],
+      desserts: [
+        { name: "Soufflé au Chocolat Noir", description: "Warmes Schokoladensoufflé (72% Valrhona), flüssiger Kern, Tahiti-Vanilleeis.", price: "18 €" },
+        { name: "Mille-Feuille Classique", description: "Feines Blätterteiggebäck mit Bourbon-Vanillecreme, Himbeer-Gel und Pistazien-Staub.", price: "16 €" }
+      ]
+    };
+
+    // Speisekarte dynamisch laden (API first, Fallback second)
+    const API_URL = '/api/menu';
+
+    async function loadMenu() {
+      try {
+        const response = await fetch(API_URL);
+        if (!response.ok) throw new Error("API-Fehler");
+        const data = await response.json();
+        renderMenu(data);
+        console.log("[System] Speisekarte erfolgreich via API bezogen.");
+      } catch (err) {
+        console.log("[System] API nicht erreichbar. Lokales Fallback-Menü geladen.");
+        renderMenu(localFallbackMenu);
+      }
+    }
+
+    function renderMenu(menuData) {
+      const categories = ['starters', 'mains', 'desserts'];
+      categories.forEach(cat => {
+        const container = document.getElementById(cat);
+        container.innerHTML = ""; // Container leeren
+        
+        menuData[cat].forEach(item => {
+          const card = document.createElement('div');
+          card.className = "menu-card";
+          card.innerHTML = `
+            <div class="menu-header">
+              <h4>${item.name}</h4>
+              <span class="menu-price">${item.price}</span>
+            </div>
+            <p>${item.description}</p>
+          `;
+          container.appendChild(card);
+        });
+      });
+    }
+
+    // Tabs wechseln
+    function switchTab(category) {
+      document.querySelectorAll('.menu-grid').forEach(grid => grid.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      
+      document.getElementById(category).classList.add('active');
+      event.currentTarget.classList.add('active');
+    }
+
+    // Initiales Laden des Menus
+    window.addEventListener('DOMContentLoaded', loadMenu);
+
+    // 4. Lightbox für die Galerie
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightboxImg');
+
+    function openLightbox(src, alt) {
+      lightboxImg.src = src;
+      lightboxImg.alt = alt;
+      lightbox.classList.add('active');
+    }
+
+    function closeLightbox() {
+      lightbox.classList.remove('active');
+    }
+
+    // 5. Reservierung einreichen (inkl. Client-seitiger Vorab-Validierung)
+    const reservationForm = document.getElementById('reservationForm');
+    const notification = document.getElementById('resNotification');
+
+    reservationForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const name    = document.getElementById('resName').value.trim();
+      const email   = document.getElementById('resEmail').value.trim();
+      const date    = document.getElementById('resDate').value;
+      const time    = document.getElementById('resTime').value;
+      const guests  = document.getElementById('resGuests').value;
+
+      // Clientseitige Validierung
+      const selectedDate = new Date(date);
+      const today = new Date();
+      today.setHours(0,0,0,0);
+
+      if (selectedDate < today) {
+        showNotification("Das Reservierungsdatum darf nicht in der Vergangenheit liegen.", "error");
+        return;
+      }
+
+      if (parseInt(guests) < 1 || parseInt(guests) > 20) {
+        showNotification("Reservierungen können nur für 1 bis 20 Personen getätigt werden.", "error");
+        return;
+      }
+
+      // Netlify Forms: als URL-encoded Form-Daten senden
+      try {
+        const body = new URLSearchParams({
+          'form-name': 'reservierung',
+          name, email, date, time, guests
+        }).toString();
+
+        const response = await fetch('/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body
+        });
+
+        if (response.ok) {
+          showNotification("Ihre Reservierung im Maison Noir wurde erfolgreich entgegengenommen. Wir freuen uns auf Sie.", "success");
+          reservationForm.reset();
+        } else {
+          showNotification("Es gab ein Problem bei der Übermittlung. Bitte versuchen Sie es erneut.", "error");
+        }
+      } catch (err) {
+        showNotification("Verbindungsfehler. Bitte prüfen Sie Ihre Internetverbindung.", "error");
+      }
+    });
+
+    function showNotification(msg, type) {
+      notification.textContent = msg;
+      notification.className = `notification ${type}`;
+      setTimeout(() => {
+        notification.style.display = "block";
+      }, 50);
+    }
+  </script>
+</body>
+</html>
